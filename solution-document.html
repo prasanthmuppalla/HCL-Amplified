@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PathMind AI — Solution Document</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; color: #1e293b; background: #fff; font-size: 13px; line-height: 1.6; }
+
+  /* Print */
+  @media print {
+    .no-print { display: none !important; }
+    body { font-size: 11px; }
+    section { page-break-inside: auto; }
+  }
+
+  .print-btn {
+    position: fixed; top: 20px; right: 20px; z-index: 999;
+    background: #7c3aed; color: #fff; border: none; padding: 10px 20px;
+    border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+    box-shadow: 0 4px 12px rgba(124,58,237,0.3);
+  }
+  .print-btn:hover { background: #6d28d9; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 40px 30px; }
+
+  /* Cover */
+  .cover {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+    color: #fff; padding: 60px 40px; border-radius: 16px; margin-bottom: 40px; text-align: center;
+  }
+  .cover .badge { display: inline-block; background: rgba(124,58,237,0.3); border: 1px solid #7c3aed; color: #c4b5fd; font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; padding: 5px 14px; border-radius: 20px; margin-bottom: 20px; }
+  .cover h1 { font-size: 36px; font-weight: 800; margin-bottom: 8px; background: linear-gradient(135deg, #fff, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .cover .subtitle { font-size: 16px; color: #94a3b8; margin-bottom: 30px; }
+  .cover .meta { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; }
+  .cover .meta-item { text-align: center; }
+  .cover .meta-item .val { font-size: 22px; font-weight: 700; color: #34d399; }
+  .cover .meta-item .lbl { font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* TOC */
+  .toc { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 36px; }
+  .toc h2 { font-size: 14px; font-weight: 700; color: #334155; margin-bottom: 14px; }
+  .toc ol { padding-left: 18px; }
+  .toc li { padding: 3px 0; color: #475569; }
+  .toc li a { color: #7c3aed; text-decoration: none; }
+
+  /* Sections */
+  section { margin-bottom: 36px; }
+  h2.section-title {
+    font-size: 18px; font-weight: 800; color: #0f172a;
+    border-left: 4px solid #7c3aed; padding-left: 12px;
+    margin-bottom: 16px; padding-bottom: 4px;
+  }
+  h3 { font-size: 14px; font-weight: 700; color: #1e293b; margin: 14px 0 8px; }
+  p { color: #475569; margin-bottom: 8px; }
+
+  /* Cards */
+  .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+  .card.violet { border-left: 4px solid #7c3aed; }
+  .card.emerald { border-left: 4px solid #10b981; }
+  .card.amber { border-left: 4px solid #f59e0b; }
+  .card.rose { border-left: 4px solid #f43f5e; }
+  .card.blue { border-left: 4px solid #3b82f6; }
+  .card h4 { font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+  .card p { font-size: 12px; margin: 0; }
+
+  /* Grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12px; }
+  th { background: #1e1b4b; color: #fff; padding: 8px 12px; text-align: left; font-weight: 600; }
+  td { padding: 7px 12px; border-bottom: 1px solid #e2e8f0; color: #475569; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  /* Tags */
+  .tag { display: inline-block; background: #ede9fe; color: #7c3aed; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 10px; margin: 2px; }
+  .tag.green { background: #d1fae5; color: #059669; }
+  .tag.amber { background: #fef3c7; color: #d97706; }
+  .tag.rose { background: #ffe4e6; color: #e11d48; }
+  .tag.blue { background: #dbeafe; color: #2563eb; }
+  .tag.slate { background: #f1f5f9; color: #475569; }
+
+  /* Flow diagram */
+  .flow { display: flex; align-items: center; gap: 0; flex-wrap: wrap; margin: 12px 0; }
+  .flow-step { background: #ede9fe; border: 1px solid #c4b5fd; color: #5b21b6; font-size: 11px; font-weight: 600; padding: 8px 14px; border-radius: 8px; text-align: center; min-width: 90px; }
+  .flow-arrow { font-size: 16px; color: #94a3b8; padding: 0 6px; }
+
+  /* Code block */
+  .code { background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 11px; margin: 10px 0; overflow-x: auto; }
+  .code .keyword { color: #a78bfa; }
+  .code .string { color: #34d399; }
+  .code .comment { color: #64748b; }
+
+  /* Architecture */
+  .arch-box { border: 2px solid #e2e8f0; border-radius: 10px; padding: 12px; margin: 8px 0; text-align: center; }
+  .arch-box.dark { background: #0f172a; color: #fff; border-color: #334155; }
+  .arch-box .title { font-weight: 700; font-size: 12px; }
+  .arch-box .sub { font-size: 10px; color: #94a3b8; margin-top: 3px; }
+
+  /* Highlight box */
+  .highlight { background: linear-gradient(135deg, #ede9fe, #dbeafe); border: 1px solid #c4b5fd; border-radius: 10px; padding: 16px; margin: 12px 0; }
+  .highlight strong { color: #5b21b6; }
+
+  /* Stats row */
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+  .stat-box { flex: 1; min-width: 100px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; text-align: center; }
+  .stat-box .num { font-size: 24px; font-weight: 800; color: #7c3aed; }
+  .stat-box .lbl { font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+  /* Feature list */
+  .feature-list { list-style: none; padding: 0; }
+  .feature-list li { padding: 6px 0; padding-left: 20px; position: relative; color: #475569; font-size: 12px; }
+  .feature-list li::before { content: '✓'; position: absolute; left: 0; color: #10b981; font-weight: 700; }
+
+  ul.plain { padding-left: 18px; color: #475569; font-size: 12px; }
+  ul.plain li { padding: 3px 0; }
+
+  .divider { border: none; border-top: 1px solid #e2e8f0; margin: 28px 0; }
+  .label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<button class="print-btn no-print" onclick="window.print()">⬇ Save as PDF</button>
+
+<div class="container">
+
+  <!-- COVER -->
+  <div class="cover">
+    <div class="badge">HCL Amplified · Hackathon Submission</div>
+    <h1>PathMind AI</h1>
+    <p class="subtitle">AI-Powered Personalized Learning Path Recommender</p>
+    <div class="meta">
+      <div class="meta-item"><div class="val">React 18</div><div class="lbl">Frontend</div></div>
+      <div class="meta-item"><div class="val">Tailwind</div><div class="lbl">Styling</div></div>
+      <div class="meta-item"><div class="val">10</div><div class="lbl">Career Paths</div></div>
+      <div class="meta-item"><div class="val">180+</div><div class="lbl">Courses</div></div>
+      <div class="meta-item"><div class="val">Gemini</div><div class="lbl">AI Ready</div></div>
+    </div>
+  </div>
+
+  <!-- TABLE OF CONTENTS -->
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ol>
+      <li><a href="#s1">Problem Statement & Opportunity</a></li>
+      <li><a href="#s2">Solution Overview</a></li>
+      <li><a href="#s3">Architecture & Tech Stack</a></li>
+      <li><a href="#s4">Feature Breakdown — All 6 Modules</a></li>
+      <li><a href="#s5">User Journey & Flow</a></li>
+      <li><a href="#s6">Data Model & Intelligence Layer</a></li>
+      <li><a href="#s7">AI & Personalization Engine</a></li>
+      <li><a href="#s8">Design System & UX</a></li>
+      <li><a href="#s9">Scalability & Future Roadmap</a></li>
+      <li><a href="#s10">Business Impact & Metrics</a></li>
+      <li><a href="#s11">Team & Submission Details</a></li>
+    </ol>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- SECTION 1 -->
+  <section id="s1">
+    <h2 class="section-title">1. Problem Statement & Opportunity</h2>
+    <div class="highlight">
+      <strong>The Core Problem:</strong> Every learner is different, but most online learning platforms treat everyone the same — giving identical course catalogs regardless of background, goals, or current skill level. This leads to high dropout rates, wasted time, and frustrated learners.
+    </div>
+
+    <div class="stats">
+      <div class="stat-box"><div class="num">73%</div><div class="lbl">Online course dropout rate</div></div>
+      <div class="stat-box"><div class="num">3x</div><div class="lbl">More effective with personalization</div></div>
+      <div class="stat-box"><div class="num">$370B</div><div class="lbl">Global e-learning market by 2026</div></div>
+      <div class="stat-box"><div class="num">40%</div><div class="lbl">Learners can't identify skill gaps</div></div>
+    </div>
+
+    <h3>Pain Points Addressed</h3>
+    <div class="grid-2">
+      <div class="card rose"><h4>❌ One-size-fits-all curricula</h4><p>Beginners and experts get the same recommendations, wasting time on content that's too easy or too hard.</p></div>
+      <div class="card rose"><h4>❌ No skill gap visibility</h4><p>Learners don't know what they don't know — they can't objectively assess their own strengths and weaknesses.</p></div>
+      <div class="card rose"><h4>❌ No accountability systems</h4><p>Without streaks, milestones, and progress tracking, motivation drops after the first week.</p></div>
+      <div class="card rose"><h4>❌ Disconnected learning</h4><p>Courses exist in silos — no roadmap shows how skills connect or what order to learn them in.</p></div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- SECTION 2 -->
+  <section id="s2">
+    <h2 class="section-title">2. Solution Overview</h2>
+    <p>PathMind AI is a front-end prototype for an AI-powered personalized learning platform. It takes a learner from zero to a fully customized learning roadmap in under 5 minutes — using a structured onboarding quiz to assess actual skill levels, then generating an adaptive path with real course recommendations.</p>
+
+    <div class="grid-3" style="margin-top:14px;">
+      <div class="card violet"><h4>🎯 Assess</h4><p>10-question skill assessment per career goal. Maps to 5 skill areas. Assigns Basic / Intermediate / Skilled level.</p></div>
+      <div class="card violet"><h4>🗺️ Personalize</h4><p>Generates a skill tree roadmap with locked/unlocked nodes based on prerequisites and assessed level.</p></div>
+      <div class="card violet"><h4>📈 Track</h4><p>GitHub-style activity heatmap, skill radar chart, milestone tracker, and streak system keep learners accountable.</p></div>
+    </div>
+
+    <h3>What Makes It Different</h3>
+    <ul class="feature-list">
+      <li>Assessment-based level placement — not self-reported guesses</li>
+      <li>Per-skill gap analysis (not just overall score) drives recommendations</li>
+      <li>Skill tree with prerequisite chains — sequencing is enforced, not optional</li>
+      <li>Auto-unlock system — completing a node instantly unlocks dependent nodes</li>
+      <li>10 career paths based on roadmap.sh — the industry-standard developer roadmap</li>
+      <li>180+ real course recommendations across 30 goal-level combinations</li>
+      <li>AI chatbot with full learner context — advice is personalized, not generic</li>
+      <li>Guided onboarding tutorial (10-step spotlight tour) for first-time users</li>
+    </ul>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- SECTION 3 -->
+  <section id="s3">
+    <h2 class="section-title">3. Architecture & Tech Stack</h2>
+
+    <div class="grid-2">
+      <div>
+        <h3>Frontend Stack</h3>
+        <table>
+          <tr><th>Layer</th><th>Technology</th><th>Why</th></tr>
+          <tr><td>UI Framework</td><td>React 18</td><td>Component-based, hooks, state</td></tr>
+          <tr><td>Styling</td><td>Tailwind CSS v3</td><td>Utility-first, rapid UI</td></tr>
+          <tr><td>Build Tool</td><td>Vite 5</td><td>Fast HMR, ESM-native</td></tr>
+          <tr><td>Charts</td><td>SVG (custom)</td><td>Zero dependency radar chart</td></tr>
+          <tr><td>AI (optional)</td><td>Gemini 1.5 Flash</td><td>@google/generative-ai SDK</td></tr>
+          <tr><td>State</td><td>React useState/useRef</td><td>No Redux needed at this scale</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>Project Structure</h3>
+        <div class="code">
+src/<br/>
+├── <span class="keyword">App.jsx</span>          <span class="comment"># Routing + onboarding</span><br/>
+├── components/<br/>
+│   ├── <span class="string">GoalForm.jsx</span>     <span class="comment"># Step 1+2</span><br/>
+│   ├── <span class="string">SkillTest.jsx</span>    <span class="comment"># MCQ assessment</span><br/>
+│   ├── <span class="string">TestResult.jsx</span>   <span class="comment"># Score + level</span><br/>
+│   ├── <span class="string">LearningPathView</span> <span class="comment"># Skill tree</span><br/>
+│   ├── <span class="string">DashboardView</span>    <span class="comment"># Analytics</span><br/>
+│   ├── <span class="string">RecommendationsView</span><br/>
+│   ├── <span class="string">ChatView.jsx</span>     <span class="comment"># AI chatbot</span><br/>
+│   └── <span class="string">CourseDocView</span>    <span class="comment"># Course detail</span><br/>
+└── data/<br/>
+    └── <span class="keyword">goalData.js</span>      <span class="comment"># All static data</span>
+        </div>
+      </div>
+    </div>
+
+    <h3>System Architecture</h3>
+    <div style="text-align:center; margin: 16px 0;">
+      <div class="arch-box dark" style="margin-bottom:8px;"><div class="title">Browser (Client-Only)</div><div class="sub">React 18 + Vite + Tailwind CSS</div></div>
+      <div style="color:#94a3b8; font-size:18px; margin:4px 0;">↕</div>
+      <div class="grid-3">
+        <div class="arch-box"><div class="title">goalData.js</div><div class="sub">Goals, Skills, Questions, Courses, Paths</div></div>
+        <div class="arch-box"><div class="title">React State</div><div class="sub">Learner profile, progress, heatmap, chat history</div></div>
+        <div class="arch-box"><div class="title">Gemini API (optional)</div><div class="sub">Real AI responses via @google/generative-ai</div></div>
+      </div>
+    </div>
+    <p style="text-align:center; font-size:11px; color:#94a3b8;">No backend required. All data lives client-side. AI layer is optional and swappable.</p>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- SECTION 4 -->
+  <section id="s4">
+    <h2 class="section-title">4. Feature Breakdown — All 6 Modules</h2>
+
+    <h3>Module 1 — Onboarding & Goal Selection</h3>
+    <div class="card violet">
+      <h4>roadmap.sh-inspired Goal Picker</h4>
+      <p>Dark-themed card grid with 10 career paths organized into two categories. Each card shows the career icon, description, and required skill tags. Color-coded per career track.</p>
+    </div>
+    <div class="grid-2">
+      <div>
+        <p class="label">Role-Based Paths</p>
+        <div><span class="tag">🎨 Frontend Developer</span><span class="tag">🔧 Backend Developer</span><span class="tag">💻 Full-Stack Developer</span><span class="tag">⚙️ DevOps / SRE</span><span class="tag">📊 AI & Data Scientist</span></div>
+      </div>
+      <div>
+        <p class="label">Specialization Tracks</p>
+        <div><span class="tag">🤖 AI/ML Engineer</span><span class="tag">📱 Android Developer</span><span class="tag">🍎 iOS Developer</span><span class="tag">🔐 Cybersecurity</span><span class="tag">☁️ Cloud Architect</span></div>
+      </div>
+    </div>
+    <p style="margin-top:8px;">After goal selection, user rates themselves 1–5 on each of 5 required skills. This self-rating is stored for comparison but does NOT determine recommendations — the assessment does.</p>
+
+    <h3>Module 2 — Skill Assessment Engine</h3>
+    <div class="card emerald">
+      <h4>Mandatory 10-Question MCQ Test</h4>
+      <p>2 questions per skill × 5 skills = 10 total. Each question is tagged to a specific skill. Submit is locked until all 10 are answered. Score determines level: Basic (0–4), Intermediate (5–7), Skilled (8–10).</p>
+    </div>
+    <table>
+      <tr><th>Score</th><th>Level</th><th>Path Starts At</th><th>Description</th></tr>
+      <tr><td>0–4 / 10</td><td><span class="tag rose">Basic</span></td><td>Foundations (unlocked)</td><td>Build from scratch — core fundamentals first</td></tr>
+      <tr><td>5–7 / 10</td><td><span class="tag amber">Intermediate</span></td><td>Core (Foundations auto-complete)</td><td>Apply knowledge — project-based learning</td></tr>
+      <tr><td>8–10 / 10</td><td><span class="tag green">Skilled</span></td><td>Advanced (Foundations+Core auto-complete)</td><td>Specialize — advanced and production skills</td></tr>
+    </table>
+    <p>After scoring, a detailed result page shows: level badge, visual score gauge, per-skill breakdown (Mastered/Partial/Gap), self-rating comparison, and full answer review with correct answers.</p>
+
+    <h3>Module 3 — Personalized Learning Path (Skill Tree)</h3>
+    <div class="card violet">
+      <h4>Interactive Skill Tree with Auto-Unlock</h4>
+      <p>Nodes grouped into 4 stages (Foundations → Core → Advanced → Capstone). Each node has prerequisites. Completing a node checks all locked nodes and auto-unlocks any whose prerequisites are now satisfied. Toast notification fires on unlock.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step">🧱 Foundations</div><div class="flow-arrow">→</div>
+      <div class="flow-step">⚡ Core</div><div class="flow-arrow">→</div>
+      <div class="flow-step">🚀 Advanced</div><div class="flow-arrow">→</div>
+      <div class="flow-step">🏆 Capstone</div>
+    </div>
+    <p>Node statuses: <span class="tag slate">Locked</span> <span class="tag blue">Unlocked</span> <span class="tag amber">In Progress</span> <span class="tag green">Completed</span></p>
+    <p>Clicking a node opens a detail panel showing: description, estimated time, prerequisites (green if done), resources list, and action buttons (Mark In Progress → Mark Complete).</p>
+    <p>The Full-Stack Developer path has 13 nodes with realistic prerequisite chains. 9 other goals have detailed trees. All others fall back to a sensible 6-node generic shape.</p>
+
+    <h3>Module 4 — Recommendation Engine</h3>
+    <div class="card emerald">
+      <h4>180 Real Courses — Goal + Level Specific</h4>
+      <p>6 courses per goal per level (10 goals × 3 levels = 30 combinations × 6 courses = 180 total). Every course has a unique reason explaining why it was recommended for this specific learner's gaps.</p>
+    </div>
+    <table>
+      <tr><th>Goal</th><th>Basic Courses</th><th>Intermediate Courses</th><th>Skilled Courses</th></tr>
+      <tr><td>Full-Stack Developer</td><td>The Odin Project, CS50, React Guide...</td><td>Full-Stack Open, Next.js, TypeScript...</td><td>System Design, AWS Dev, Microservices...</td></tr>
+      <tr><td>Data Scientist</td><td>Python for Everybody, Khan Stats, SQL...</td><td>ML Specialization, MIT Stats, Kaggle...</td><td>Deep Learning Spec, MLOps, NLP Spec...</td></tr>
+      <tr><td>DevOps Engineer</td><td>Linux CLI, Docker Basics, AWS CCP...</td><td>K8s Practical, Terraform, AWS SAA...</td><td>CKA, AWS DevOps Pro, SRE (Google)...</td></tr>
+    </table>
+    <p>Sort by: Relevance (default, by match %), Difficulty, Duration. "Why this?" button opens an explainability modal with match factor progress bars.</p>
+
+    <h3>Module 5 — Progress Dashboard</h3>
+    <div class="card blue">
+      <h4>10-Widget Dark-Theme Analytics Dashboard</h4>
+    </div>
+    <div class="grid-2">
+      <ul class="feature-list">
+        <li>Summary header with overall % progress and streak</li>
+        <li>GitHub-style activity heatmap (365 days, starts from Day 1)</li>
+        <li>SVG skill radar chart (quiz baseline vs. current)</li>
+        <li>Milestone tracker with expandable node lists</li>
+        <li>Next recommended action spotlight card</li>
+      </ul>
+      <ul class="feature-list">
+        <li>Recommendations snapshot (3 course preview)</li>
+        <li>Weekly goal ring chart with motivational copy</li>
+        <li>AI insight card with personalized observation</li>
+        <li>Peer comparison percentile bar</li>
+        <li>Upcoming deadlines with urgency color-coding</li>
+      </ul>
+    </div>
+    <p>Guided onboarding tutorial: 10-step spotlight tour with SVG mask overlay, glowing border, tooltip cards. Auto-launches on first visit. "?" button replays anytime. "Don't show again" checkbox.</p>
+
+    <h3>Module 6 — AI Learning Assistant (Chat)</h3>
+    <div class="card violet">
+      <h4>Fully Functional Rule-Based AI + Gemini-Ready</h4>
+      <p>Works completely offline with the rule-based engine. Plug in Gemini API key for real LLM responses. Both modes use the learner's full profile (goal, level, skill scores) for personalized responses.</p>
+    </div>
+    <p><strong>Intent coverage:</strong></p>
+    <div style="margin-bottom: 8px;">
+      <span class="tag">Greetings</span><span class="tag">What to learn next</span><span class="tag">Skill gaps</span><span class="tag">Course recommendations</span><span class="tag">Timeline</span><span class="tag">Learning path</span><span class="tag">Progress stats</span><span class="tag">Project ideas</span><span class="tag">Career & salary</span><span class="tag">Motivation</span><span class="tag">Concept explanations</span><span class="tag">Help menu</span>
+    </div>
+    <p>All responses reference the learner's actual skill scores. Typing indicator, markdown rendering (bold/newlines), suggested quick prompts on first load, auto-scroll.</p>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- SECTION 5 -->
+  <section id="s5">
+    <h2 class="section-title">5. User Journey & Flow</h2>
+
+    <div class="flow" style="flex-wrap:wrap; gap:6px;">
+      <div class="flow-step">1. Pick Goal</div><div class="flow-arrow">→</div>
+      <div class="flow-step">2. Rate Skills</div><div class="flow-arrow">→</div>
+      <div class="flow-step">3. Take Quiz</div><div class="flow-arrow">→</div>
+      <div class="flow-step">4. See Results</div><div class="flow-arrow">→</div>
+      <div class="flow-step">5. Dashboard</div>
+    </div>
+
+    <div class="grid-2" style="margin-top:12px;">
+      <div class="card violet">
+        <h4>Step 1 — Goal Selection (GoalForm, Screen 1)</h4>
+        <p>Dark-themed roadmap.sh-style card grid. Two category sections. Select one of 10 career paths. Card highlights with the goal's color on selection. Continue button activates.</p>
+      </div>
+      <div class="card violet">
+        <h4>Step 2 — Skill Self-Rating (GoalForm, Screen 2)</h4>
+        <p>Rate 1–5 on each of 5 required skills with descriptive labels. All skills must be rated. Self-ratings stored for comparison but don't drive recommendations.</p>
+      </div>
+      <div class="card violet">
+        <h4>Step 3 — Skill Assessment (SkillTest.jsx)</h4>
+        <p>10 MCQ questions, 2 per skill. Submit locked until all answered. Progress bar shows X/10 answered. Questions are goal-specific and tagged to skills.</p>
+      </div>
+      <div class="card violet">
+        <h4>Step 4 — Test Results (TestResult.jsx)</h4>
+        <p>Score → Level assignment. Visual gauge. Per-skill 0/50/100% breakdown with color coding. Self-rating comparison. Full answer review. Continue to main app.</p>
+      </div>
+    </div>
+
+    <h3>Main App Navigation</h3>
+    <table>
+      <tr><th>Tab</th><th>Component</th><th>What the Learner Does</th></tr>
+      <tr><td>🎯 Recommendations</td><td>RecommendationsView</td><td>Browse 6 personalized courses, sort, open Why this? modal</td></tr>
+      <tr><td>🗺️ Learning Path</td><td>LearningPathView</td><td>Navigate skill tree, mark nodes, view course docs</td></tr>
+      <tr><td>📊 Dashboard</td><td>DashboardView</td><td>Track progress, view analytics, log activity</td></tr>
+      <tr><td>💬 Chat</td><td>ChatView</td><td>Ask AI assistant for personalized learning advice</td></tr>
+      <tr><td>👤 My Profile</td><td>ProfileView</td><td>View goal, level, skill scores, save profile</td></tr>
+    </table>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- SECTION 6 -->
+  <section id="s6">
+    <h2 class="section-title">6. Data Model & Intelligence Layer</h2>
+
+    <h3>goalData.js — The Single Source of Truth</h3>
+    <table>
+      <tr><th>Export</th><th>Contents</th><th>Size</th></tr>
+      <tr><td>GOALS</td><td>10 goals with id, label, icon, color, description</td><td>10 objects</td></tr>
+      <tr><td>GOAL_CATEGORIES</td><td>2 categories grouping the 10 goals</td><td>2 objects</td></tr>
+      <tr><td>GOAL_SKILLS</td><td>5 skills per goal required for the career path</td><td>10 × 5 = 50 skills</td></tr>
+      <tr><td>GOAL_QUESTIONS</td><td>10 MCQ per goal, each tagged to a skill (2 per skill)</td><td>10 × 10 = 100 questions</td></tr>
+      <tr><td>LEVEL_THRESHOLDS</td><td>Score ranges + labels + descriptions for 3 levels</td><td>3 objects</td></tr>
+      <tr><td>getLevel(score)</td><td>Utility: returns level object for a given score</td><td>function</td></tr>
+      <tr><td>computeSkillScores(goal, answers)</td><td>Utility: maps correct answers to per-skill %</td><td>function</td></tr>
+      <tr><td>GOAL_COURSES</td><td>6 courses per goal per level with unique reasons</td><td>10 × 3 × 6 = 180 courses</td></tr>
+    </table>
+
+    <h3>computeSkillScores Algorithm</h3>
+    <div class="code">
+<span class="keyword">function</span> computeSkillScores(goal, answers) {<br/>
+&nbsp;&nbsp;<span class="comment">// Each skill has exactly 2 questions tagged to it</span><br/>
+&nbsp;&nbsp;<span class="comment">// 2 correct = 100% (Mastered)</span><br/>
+&nbsp;&nbsp;<span class="comment">// 1 correct = 50%  (Partial)</span><br/>
+&nbsp;&nbsp;<span class="comment">// 0 correct = 0%   (Gap)</span><br/>
+&nbsp;&nbsp;<span class="keyword">const</span> questions = GOAL_QUESTIONS[goal];<br/>
+&nbsp;&nbsp;questions.forEach(q => {<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;skillMap[q.skill].total += <span class="string">1</span>;<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (answers[q.id] === q.answer) skillMap[q.skill].correct += <span class="string">1</span>;<br/>
+&nbsp;&nbsp;});<br/>
+&nbsp;&nbsp;<span class="keyword">return</span> percentage per skill; <span class="comment">// drives ALL downstream personalization</span><br/>
+}
+    </div>
+    <p>This function output — not self-ratings — drives skill bars in Dashboard, Profile, TestResult, and powers AI chatbot responses.</p>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- SECTION 7 -->
+  <section id="s7">
+    <h2 class="section-title">7. AI & Personalization Engine</h2>
+
+    <h3>Two-Mode AI Architecture</h3>
+    <div class="grid-2">
+      <div class="card emerald">
+        <h4>Mode 1: Rule-Based Engine (Default)</h4>
+        <p>Fully offline, zero API dependency. Uses regex intent matching across 12 categories. Every response incorporates the learner's actual goal, level, skill scores, and course data. Responses are dynamically generated — not hardcoded strings.</p>
+      </div>
+      <div class="card violet">
+        <h4>Mode 2: Gemini 1.5 Flash (Optional)</h4>
+        <p>Real LLM via @google/generative-ai. System prompt built from learner profile. Multi-turn conversation with history. API key in .env, never committed to git. Falls back gracefully on error.</p>
+      </div>
+    </div>
+
+    <h3>Rule-Based Engine Intent Map</h3>
+    <table>
+      <tr><th>Intent</th><th>Trigger Keywords</th><th>Response Contains</th></tr>
+      <tr><td>Next steps</td><td>what should I learn, where to start, what's next</td><td>Level-specific advice + weakest skill + top course</td></tr>
+      <tr><td>Skill gaps</td><td>skills, gap, weakness, improve</td><td>Full skill breakdown with color labels from assessment</td></tr>
+      <tr><td>Courses</td><td>course, recommend, resource, udemy, coursera</td><td>Top 3 courses from GOAL_COURSES[goal][level]</td></tr>
+      <tr><td>Timeline</td><td>how long, months, finish, complete</td><td>Level-specific time estimates + daily commitment</td></tr>
+      <tr><td>Projects</td><td>project, build, portfolio, practice</td><td>Level-appropriate project ideas</td></tr>
+      <tr><td>Career</td><td>job, hire, salary, interview, resume</td><td>Goal-specific salary range + hiring advice</td></tr>
+      <tr><td>Progress</td><td>progress, stats, score, dashboard, streak</td><td>Actual learner numbers from profile</td></tr>
+      <tr><td>Motivation</td><td>stuck, hard, frustrated, give up, confused</td><td>Empathetic response + specific gap + actionable tip</td></tr>
+    </table>
+
+    <h3>Gemini System Prompt Structure</h3>
+    <div class="code">
+You are PathMind AI, a personalized learning assistant.<br/><br/>
+LEARNER PROFILE:<br/>
+- Goal: <span class="string">{goalLabel}</span><br/>
+- Assessed level: <span class="string">{level}</span><br/>
+- Quiz score: <span class="string">{score}</span>/10<br/>
+- Skill breakdown: <span class="string">{skillSummary}</span>  <span class="comment">// e.g. "Python: mastered, SQL: partial"</span><br/><br/>
+YOUR ROLE: Give specific, actionable advice tailored to<br/>
+this learner's goal and level. Keep answers concise (3-5 sentences).
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- SECTION 8 -->
+  <section id="s8">
+    <h2 class="section-title">8. Design System & UX</h2>
+
+    <div class="grid-2">
+      <div>
+        <h3>Color Palette</h3>
+        <table>
+          <tr><th>Token</th><th>Color</th><th>Usage</th></tr>
+          <tr><td>Primary</td><td style="color:#7c3aed;">■ Violet 600</td><td>CTAs, active states, highlights</td></tr>
+          <tr><td>Success</td><td style="color:#10b981;">■ Emerald 500</td><td>Completed, mastered, positive</td></tr>
+          <tr><td>Warning</td><td style="color:#f59e0b;">■ Amber 400</td><td>In-progress, partial, caution</td></tr>
+          <tr><td>Danger</td><td style="color:#f43f5e;">■ Rose 500</td><td>Locked, gap, blocked</td></tr>
+          <tr><td>Dark BG</td><td style="color:#0f172a;">■ Slate 950</td><td>Dashboard background</td></tr>
+          <tr><td>Light BG</td><td style="color:#f8fafc;">■ Slate 50</td><td>Main app background</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>Design Principles</h3>
+        <ul class="feature-list">
+          <li>Dark dashboard, light main app — context-appropriate</li>
+          <li>Rounded corners (rounded-2xl) throughout — modern SaaS</li>
+          <li>Consistent shadow system (shadow-sm / shadow-md)</li>
+          <li>Status always color-coded — no ambiguity</li>
+          <li>Responsive grid — works on mobile and desktop</li>
+          <li>Loading states on all async actions</li>
+          <li>Toast notifications for all user actions</li>
+          <li>Empty states replaced with populated mock data</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Accessibility</h3>
+    <ul class="plain">
+      <li>All interactive elements have hover states and focus rings</li>
+      <li>Disabled states clearly communicated visually and via cursor</li>
+      <li>Color is never the only indicator — text labels always accompany colors</li>
+      <li>Keyboard navigation supported (Enter to send in chat, expandable nodes)</li>
+    </ul>
+
+    <h3>Guided Tutorial UX</h3>
+    <p>The 10-step onboarding tour uses an SVG mask to create a spotlight effect — a hole in the dark overlay that reveals only the current section. A glowing emerald border rings the active element. Tooltip cards show step counter, title, description, Back/Next/Finish, Skip link, and "Don't show again" checkbox. Auto-launches on first visit, replayable via "?" button.</p>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- SECTION 9 -->
+  <section id="s9">
+    <h2 class="section-title">9. Scalability & Future Roadmap</h2>
+
+    <h3>What's Ready to Wire Up</h3>
+    <div class="grid-2">
+      <div class="card emerald">
+        <h4>✅ Data layer is real-data ready</h4>
+        <p>goalData.js is structured exactly like a database schema. Replace static exports with API calls and nothing else changes.</p>
+      </div>
+      <div class="card emerald">
+        <h4>✅ AI layer is swappable</h4>
+        <p>ChatView has both rule-based and Gemini modes. Any LLM (OpenAI, Claude, Llama) can replace Gemini with minimal changes.</p>
+      </div>
+      <div class="card emerald">
+        <h4>✅ Progress tracking is state-ready</h4>
+        <p>All progress state (heatmap, nodes, tasks) is in React state. Wrapping with localStorage or a DB call is a one-line change.</p>
+      </div>
+      <div class="card emerald">
+        <h4>✅ Auth-ready structure</h4>
+        <p>Learner profile object is a clean data shape. Adding a userId, tokens, and API calls requires no structural refactoring.</p>
+      </div>
+    </div>
+
+    <h3>Phase 2 — Backend Integration</h3>
+    <table>
+      <tr><th>Feature</th><th>Technology</th><th>Effort</th></tr>
+      <tr><td>User Authentication</td><td>Supabase Auth / Auth0 / Firebase</td><td>Low</td></tr>
+      <tr><td>Progress Persistence</td><td>PostgreSQL + Prisma ORM</td><td>Medium</td></tr>
+      <tr><td>Real AI Recommendations</td><td>Gemini / GPT-4 + RAG</td><td>Medium</td></tr>
+      <tr><td>Real-time Collaboration</td><td>Socket.io / Supabase Realtime</td><td>High</td></tr>
+      <tr><td>Adaptive Assessment</td><td>Item Response Theory model</td><td>High</td></tr>
+      <tr><td>Content CMS</td><td>Contentful / Sanity / Strapi</td><td>Medium</td></tr>
+    </table>
+
+    <h3>Phase 3 — AI Enhancement</h3>
+    <ul class="plain">
+      <li>Adaptive quiz — harder/easier questions based on running score</li>
+      <li>Real-time path adjustment based on learning velocity</li>
+      <li>Natural language goal input ("I want to get a job at Google in ML")</li>
+      <li>AI-generated custom learning plans beyond the 10 preset paths</li>
+      <li>Peer learning — connect learners at the same node</li>
+      <li>Employer integration — path recommendations driven by real job postings</li>
+    </ul>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- SECTION 10 -->
+  <section id="s10">
+    <h2 class="section-title">10. Business Impact & Metrics</h2>
+
+    <div class="stats">
+      <div class="stat-box"><div class="num">10</div><div class="lbl">Career Paths</div></div>
+      <div class="stat-box"><div class="num">100</div><div class="lbl">Assessment Questions</div></div>
+      <div class="stat-box"><div class="num">180</div><div class="lbl">Course Recommendations</div></div>
+      <div class="stat-box"><div class="num">50</div><div class="lbl">Skill Tree Nodes</div></div>
+      <div class="stat-box"><div class="num">12</div><div class="lbl">Chat Intents</div></div>
+      <div class="stat-box"><div class="num">10</div><div class="lbl">Dashboard Widgets</div></div>
+    </div>
+
+    <h3>Value Proposition by Stakeholder</h3>
+    <div class="grid-3">
+      <div class="card blue"><h4>For Learners</h4><p>No more guessing what to learn. Objective skill assessment. Personalized roadmap. Accountability through streaks and milestones.</p></div>
+      <div class="card blue"><h4>For Enterprises (HCL)</h4><p>Upskill employees faster. Identify skill gaps across teams. Track learning ROI. Align training to actual job requirements.</p></div>
+      <div class="card blue"><h4>For the Platform</h4><p>Higher completion rates through personalization. Engagement through gamification. Data flywheel — more learners = better recommendations.</p></div>
+    </div>
+
+    <h3>Key Differentiators vs. Existing Platforms</h3>
+    <table>
+      <tr><th>Feature</th><th>PathMind AI</th><th>Coursera</th><th>LinkedIn Learning</th><th>roadmap.sh</th></tr>
+      <tr><td>Skill Assessment</td><td><span class="tag green">✓ MCQ Quiz</span></td><td>❌</td><td>❌</td><td>❌</td></tr>
+      <tr><td>Level Placement</td><td><span class="tag green">✓ Automated</span></td><td>Self-select</td><td>Self-select</td><td>❌</td></tr>
+      <tr><td>Skill Tree / Graph</td><td><span class="tag green">✓ Interactive</span></td><td>❌</td><td>❌</td><td>Static image</td></tr>
+      <tr><td>Auto-Unlock Logic</td><td><span class="tag green">✓ Prerequisite chain</span></td><td>❌</td><td>❌</td><td>❌</td></tr>
+      <tr><td>Per-Skill Gap Analysis</td><td><span class="tag green">✓ 5 skills/goal</span></td><td>❌</td><td>❌</td><td>❌</td></tr>
+      <tr><td>AI Chat (personalized)</td><td><span class="tag green">✓ Context-aware</span></td><td>Generic chatbot</td><td>❌</td><td>❌</td></tr>
+      <tr><td>Activity Heatmap</td><td><span class="tag green">✓ Day-1 based</span></td><td>❌</td><td>❌</td><td>❌</td></tr>
+    </table>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- SECTION 11 -->
+  <section id="s11">
+    <h2 class="section-title">11. Team & Submission Details</h2>
+
+    <div class="grid-2">
+      <div class="card violet">
+        <h4>Project Name</h4>
+        <p>PathMind AI — AI-Powered Personalized Learning Path Recommender</p>
+      </div>
+      <div class="card violet">
+        <h4>Hackathon</h4>
+        <p>HCL Amplified</p>
+      </div>
+      <div class="card violet">
+        <h4>GitHub Repository</h4>
+        <p>https://github.com/prasanthmuppalla/HCL-Amplified</p>
+      </div>
+      <div class="card violet">
+        <h4>Tech Stack</h4>
+        <p>React 18 · Vite 5 · Tailwind CSS 3 · @google/generative-ai</p>
+      </div>
+    </div>
+
+    <h3>How to Run</h3>
+    <div class="code">
+<span class="comment"># 1. Clone the repository</span><br/>
+git clone https://github.com/prasanthmuppalla/HCL-Amplified.git<br/>
+cd HCL-Amplified<br/><br/>
+<span class="comment"># 2. Install dependencies</span><br/>
+npm install<br/><br/>
+<span class="comment"># 3. (Optional) Add Gemini API key for real AI chat</span><br/>
+echo "VITE_GEMINI_API_KEY=your_key_here" > .env<br/><br/>
+<span class="comment"># 4. Start development server</span><br/>
+npm run dev<br/><br/>
+<span class="comment"># 5. Build for production</span><br/>
+npm run build
+    </div>
+
+    <h3>Demo Flow for Judges</h3>
+    <ol style="padding-left:18px; color:#475569; font-size:12px; line-height:2;">
+      <li>Select <strong>"Full-Stack Developer"</strong> from the goal picker</li>
+      <li>Rate skills (any values) and proceed</li>
+      <li>Complete the 10-question quiz (try different scores to see different levels)</li>
+      <li>View the Results page — notice per-skill breakdown</li>
+      <li>Explore <strong>Learning Path</strong> — click nodes, mark progress, watch auto-unlock</li>
+      <li>Check <strong>Dashboard</strong> — watch the tutorial tour, click "Log Today's Activity"</li>
+      <li>Open <strong>Chat</strong> — try "What should I learn next?" and "Show me my skill gaps"</li>
+      <li>Browse <strong>Recommendations</strong> — click "Why this?" on any course card</li>
+    </ol>
+
+
+  </section>
+
+  <hr class="divider" />
+
+  <div style="text-align:center; padding: 20px 0; color:#94a3b8; font-size:11px;">
+    PathMind AI · HCL Amplified Hackathon · Built with React 18 + Tailwind CSS + Gemini AI<br/>
+    github.com/prasanthmuppalla/HCL-Amplified
+  </div>
+
+</div>
+
+</body>
+</html>
