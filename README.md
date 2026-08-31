@@ -69,7 +69,6 @@ npm run build
 
 ---
 
-## Supported Goals (from roadmap.sh)
 
 ### Role-Based Paths
 - Frontend Developer         — HTML/CSS, JavaScript, React, Web Performance, Accessibility
@@ -140,7 +139,6 @@ npm run build
 - Pre-filled conversation references real goal and assessed level
 - Canned reply references goal and level
 
----
 
 ## Data Architecture (goalData.js)
 
@@ -153,24 +151,3 @@ npm run build
 - computeSkillScores(goal, answers) — computes per-skill % from correct answers
 - GOAL_COURSES — 6 courses per goal per level = 180 total course entries
 - PATHS (in LearningPathView) — 4-phase roadmap per goal per level = 120 phase definitions
-
----
-
-## What Is Intentionally Not Implemented
-
-- No backend or API calls
-- No real AI/ML logic
-- No data persistence (refresh resets to onboarding)
-- No authentication
-- Chat replies are canned responses
-
----
-
-## Next Steps
-
-- [ ] Connect to an LLM API for real goal parsing and adaptive responses
-- [ ] Replace MCQ with adaptive AI-scored assessment
-- [ ] Add remaining roadmap.sh goals (React, Angular, Python, Java, Go, Rust, etc.)
-- [ ] Persist learner profile and progress to a database
-- [ ] Real-time progress tracking per course
-- [ ] Add user authentication
